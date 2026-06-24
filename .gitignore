@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Local package/tool caches
+.uv-cache/
+.uv-cache-run/
+.npm-cache/
+
+# Runtime logs
+*.log
+*.err
+
+# SQLite runtime database
+cairo_transport/*.db
+
+# Generated outputs
+output/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.npm-cache/
+frontend/*.log
+frontend/*.err
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
