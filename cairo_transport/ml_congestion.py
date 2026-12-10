@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import random
 import sqlite3
 from dataclasses import dataclass
@@ -66,7 +67,7 @@ def _simulate_dataset(num_samples: int = 240, seed: int = 42) -> tuple[list[list
 
 def _load_project_dataset() -> tuple[list[list[float]], list[float]]:
     """Load training rows from the project's SQLite traffic tables."""
-    db_path = Path(__file__).parent / "cairo_transport.db"
+    db_path = Path(os.environ.get("CAIRO_TRANSPORT_DB_PATH", Path(__file__).parent / "cairo_transport.db"))
     if not db_path.exists():
         return [], []
 
