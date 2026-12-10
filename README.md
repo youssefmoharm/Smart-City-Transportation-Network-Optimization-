@@ -1,5 +1,11 @@
 # Smart City Transportation Network Optimization Project
 
+[![CI](https://github.com/youssefmoharm/Smart-City-Transportation-Network-Optimization-/actions/workflows/ci.yml/badge.svg)](https://github.com/youssefmoharm/Smart-City-Transportation-Network-Optimization-/actions/workflows/ci.yml)
+
+**Live demo (full app with React frontend):** [cairo-transport.vercel.app](https://cairo-transport.vercel.app/) · **Team repository:** [veronica4111/Cairo-Transport](https://github.com/veronica4111/Cairo-Transport)
+
+This repository holds the Python core (algorithms, SQLite data layer, simulations, CLI and FastAPI backend). The React visualizer lives in the team repository linked above.
+
 This project implements a complete transportation optimization system for Greater Cairo using graph algorithms, dynamic programming, greedy methods, simulation, and visualization. The system models districts and facilities as nodes, roads as weighted edges, and traffic demand as time-dependent congestion data.
 
 ## Features
@@ -16,7 +22,9 @@ This project implements a complete transportation optimization system for Greate
 ## Project Structure
 
 ```text
-Algo project 2/
+Smart-City-Transportation-Network-Optimization-/
+├── api.py               # FastAPI backend
+├── tests/               # pytest suite (algorithms, data, database, scenarios, API)
 ├── main.py
 ├── requirements.txt
 ├── README.md
@@ -45,11 +53,7 @@ The project has two parts:
 - FastAPI backend: runs the algorithms and database API
 - React/Vite frontend: runs the web interface
 
-Open a terminal in the project folder:
-
-```bash
-cd "Algo project with DB"
-```
+Open a terminal in the project folder.
 
 ### 1. Run the backend
 
@@ -57,7 +61,6 @@ If you are using Python directly, install the backend dependencies first:
 
 ```bash
 pip install -r requirements.txt
-pip install fastapi uvicorn pydantic
 ```
 
 Then start the backend:
@@ -96,7 +99,7 @@ http://127.0.0.1:8000/api/network/summary
 Open a second terminal:
 
 ```bash
-cd "Algo project with DB/frontend"
+git clone https://github.com/veronica4111/Cairo-Transport && cd Cairo-Transport/frontend
 npm install
 npm run dev -- --host 127.0.0.1
 ```
@@ -176,8 +179,11 @@ This project includes a SQLite-backed transport database in `cairo_transport/dat
 Run the comprehensive test suite:
 
 ```bash
+pip install -r requirements-dev.txt
 pytest tests/ -v
 ```
+
+GitHub Actions runs the suite (43 tests) on every push and pull request. API tests check request validation: budgets must be between 0 and 10,000 (the dynamic-programming tables are O(n × budget), so unbounded budgets could exhaust memory), `time_of_day` must be one of `morning`, `afternoon`, `evening`, `night`, and congestion inputs must be positive.
 
 The test suite includes:
 - Algorithm correctness tests (Dijkstra, A*, MST, DP, Greedy)

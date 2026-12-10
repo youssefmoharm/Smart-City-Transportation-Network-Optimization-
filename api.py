@@ -12,7 +12,9 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from typing import Literal
+
+from pydantic import BaseModel, Field
 
 # Ensure the project root is on sys.path so cairo_transport resolves
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -61,10 +63,15 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Cairo Transport API", lifespan=lifespan)
 
+TimeOfDay = Literal["morning", "afternoon", "evening", "night"]
+# Budgets drive O(n * budget) dynamic-programming tables; cap them so one
+# request cannot exhaust server memory.
+MAX_BUDGET = 10_000
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()],
+    allow_credentials=False,  # the API uses no cookies
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -76,7 +83,7 @@ app.add_middleware(
 class ShortestPathRequest(BaseModel):
     source: str
     target: str
-    time_of_day: str = "morning"
+    time_of_day: TimeOfDay = "morning"
 
 
 class EmergencyRequest(BaseModel):
@@ -84,31 +91,31 @@ class EmergencyRequest(BaseModel):
 
 
 class BusAllocationRequest(BaseModel):
-    budget: int
+    budget: int = Field(..., ge=0, le=MAX_BUDGET, description="Non-negative; capped because the DP table is O(n * budget)")
 
 
 class RoadMaintenanceRequest(BaseModel):
-    budget: int
+    budget: int = Field(..., ge=0, le=MAX_BUDGET, description="Non-negative; capped because the DP table is O(n * budget)")
 
 
 class TrafficSignalsRequest(BaseModel):
     node_id: str
-    time_of_day: str = "morning"
+    time_of_day: TimeOfDay = "morning"
 
 
 class MemoizedPlannerRequest(BaseModel):
     source: str
-    destinations: list[str]
-    time_of_day: str = "morning"
+    destinations: list[str] = Field(..., min_length=1, max_length=25)
+    time_of_day: TimeOfDay = "morning"
 
 
 class AirportAccessRequest(BaseModel):
     source: str
-    time_of_day: str = "morning"
+    time_of_day: TimeOfDay = "morning"
 
 
 class RushHourRequest(BaseModel):
-    time_of_day: str = "morning"
+    time_of_day: TimeOfDay = "morning"
 
 
 class RoadClosureRequest(BaseModel):
@@ -117,10 +124,10 @@ class RoadClosureRequest(BaseModel):
 
 
 class CongestionPredictionRequest(BaseModel):
-    time_of_day: str = "morning"
-    flow: float
-    capacity: float
-    distance: float
+    time_of_day: TimeOfDay = "morning"
+    flow: float = Field(..., ge=0)
+    capacity: float = Field(..., gt=0)
+    distance: float = Field(..., gt=0)
 
 
 class AlgorithmRaceRequest(BaseModel):
@@ -128,7 +135,7 @@ class AlgorithmRaceRequest(BaseModel):
     algorithm_b: str = "astar"
     source: str
     target: str
-    time_of_day: str = "morning"
+    time_of_day: TimeOfDay = "morning"
 
 
 # ---------------------------------------------------------------------------

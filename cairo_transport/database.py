@@ -24,6 +24,7 @@ Usage
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -47,7 +48,7 @@ from .data import (
 )
 from .graph import TransportGraph
 
-DB_PATH = Path(__file__).parent / "cairo_transport.db"
+DB_PATH = Path(os.environ.get("CAIRO_TRANSPORT_DB_PATH", Path(__file__).parent / "cairo_transport.db"))
 
 
 # ---------------------------------------------------------------------------
